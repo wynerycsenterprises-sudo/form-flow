@@ -1,0 +1,27 @@
+name: Supabase keep-alive
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 00:17 UTC = 03:17 Africa/Nairobi. GitHub Actions schedules use UTC.
+    - cron: '17 0 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out the keep-alive script
+        uses: actions/checkout@v4
+
+      - name: Run one harmless Supabase read
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          # Only add this secret if the anonymous key cannot read the selected table because of RLS.
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_KEEPALIVE_TABLE: forms
+        run: node scripts/supabase-keepalive.mjs
